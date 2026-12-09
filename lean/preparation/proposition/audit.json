@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The shift from k.val to k.val + 1 gives the correct weight at each end and at the two sites around the middle cut.",
+      "clause": "pauli-observables",
+      "conclusion": "The squared observables sum the matrix squares of the axis sums. The target uses the real trace of the density times each observable.",
+      "definitions": "The standard X and Z entries give Y as iXZ. localOp embeds one Pauli factor into identities on the remaining sites.",
+      "dependencies": "The finite matrix operations use Mathlib products, Kronecker products and real-to-complex coercion.",
+      "hypotheses": "The field is zero at the middle of the chain. The D1 weights are real numbers embedded into the complex scalar type.",
+      "nonvacuity": "The four-qubit weights are −3, −1, 1 and 3 in D1 and in the frozen definition.",
+      "quantifiers": "Both operators sum over all chain sites and the three Pauli axes for each permitted chain size.",
+      "scope_and_credit": "The Pauli convention is in Sec. II around Eq. (2). Wölk and Gühne give the gradient and its component squares in D1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The archived reading starts at the D2 case N = 4 and covers all even N beyond it. Issue #19442 fixes this domain.",
+      "clause": "even-chain-density-domain",
+      "conclusion": "Every density matrix satisfying the fixed-cut separability condition is subject to the proposed upper bound.",
+      "definitions": "Bits m indexes m qubits in the computational basis. Sys m is the product of the index types of the two halves.",
+      "dependencies": "The finite product basis, matrix positivity and trace are defined within the frozen Mathlib-only file.",
+      "hypotheses": "The target requires ρ to be positive semidefinite with complex trace one, the finite-dimensional density-matrix conditions.",
+      "nonvacuity": "The projector onto the all-zero computational basis state is a density matrix at every included chain length.",
+      "quantifiers": "Every natural half-length m at least two and every complex matrix ρ on the resulting chain basis are quantified.",
+      "scope_and_credit": "Appendix D assumes an even chain length. The first case of the fixed reading is the paper’s four-qubit D2 case.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At m = 2 the cut is 1,2|3,4. A one-term mixture is permitted and the sum-one hypothesis excludes an empty mixture.",
+      "clause": "fixed-middle-cut-separability",
+      "conclusion": "The predicate requires equality with the mixture. States in each factor may contain arbitrary entanglement within that half.",
+      "definitions": "siteOp assigns the first m sites to the first basis factor. IsSeparable takes the Kronecker product across these two fixed factors.",
+      "dependencies": "In finite dimension the convex hull of product states is expressed by finite convex combinations using Mathlib finite sums.",
+      "hypotheses": "The mixture uses nonnegative real weights with sum one and two positive semidefinite trace-one matrices at every term.",
+      "nonvacuity": "The tensor product of two half-chain density matrices witnesses separability with a single unit weight.",
+      "quantifiers": "For any candidate density matrix the separability predicate existentially supplies a finite number of terms and both lists of factor states.",
+      "scope_and_credit": "D3 uses the two consecutive subgroups. The earlier PPT discussion on the same page uses other partitions and state classes.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 4 the bound is 24 + 10 times the total-spin-square expectation. For every included N the divisor 2N is positive.",
+      "clause": "d3-universal-upper-bound",
+      "conclusion": "D3 and the target assert the same weak upper-bound inequality. The solution declaration has the negated direction.",
+      "definitions": "Both expectation values are real traces. On the right the total-spin-square expectation is multiplied by an explicit real slope.",
+      "dependencies": "The inequality depends on the target definitions of the two observables and real trace, with the later disproof imported only in the solution.",
+      "hypotheses": "The bound assumes exactly the density conditions and fixed middle-cut separability from the manuscript.",
+      "nonvacuity": "The permitted density matrices include products across the two halves for each chain length, so the implication has eligible inputs.",
+      "quantifiers": "The inequality is asserted for every m ≥ 2 and every density matrix of the corresponding size with the cut hypothesis.",
+      "scope_and_credit": "Wölk and Gühne give D2 and conjecture D3. The fixed TrureTuring theorem supplies the later disproof of the universal inequality.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For N = 4 the endpoints are 24 and 104 and the slope is 10. At zero total-spin-square expectation the bound is 6N.",
+      "clause": "d3-endpoint-coefficient",
+      "conclusion": "The bound adds 6N to the total-spin-square expectation times the difference of the squared-gradient values divided by 2N.",
+      "definitions": "The adjacent-singlet reference is 6N and the classical squared-gradient reference is N⁴/4 + 2(N−1)N(N+1)/3.",
+      "dependencies": "The printed D3 numerator has unsquared B. The frozen formula uses the squared-gradient reference specified by the immediately preceding text.",
+      "hypotheses": "The paper associates the two reference states with total-spin-square expectations 0 and 2N. In the target, 2N is a positive real denominator.",
+      "nonvacuity": "The denominator gives a finite real slope for every included chain length. The fixed eight-qubit counterexample tests the intercept on an eligible state.",
+      "quantifiers": "The reference values and the affine coefficient are evaluated separately at every included even length N = 2m.",
+      "scope_and_credit": "The paper supplies both reference values. Its specific maximizing-mixture claim is in the sentence immediately before D3.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "0730f00e5699fa920e0ee742cbf5a5afc8258ff2c88097a611774ade864d882f",
+  "repository": "lean4human/L4H-20261209-162244-585A-WolkGuhneBalancedCutGradientBound",
+  "reviewer_operation": "site-review-btwgcDXobtUXzN-sDebsBOtuoRxhth9nx-xdSkySbJo",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The clauses account for the complete displayed D3 inequality and its definitions. They cover the even chain, the two half-chain tensor factors, density conditions, fixed-cut finite separability, the real expectations of the two Pauli-square observables, the weak inequality and its two reference values. D2 verifies the four-spin boundary, and the preceding prose resolves the unsquared B printed in the D3 numerator. The specific maximizing mixture is a separately worded claim with its own source locator.",
+  "source_digest": "2726a24572d8d656abc12738a1984c0c83757b4bd8b55d9bc0e3c0edd2c2e371",
+  "target_id": "proposition"
+}

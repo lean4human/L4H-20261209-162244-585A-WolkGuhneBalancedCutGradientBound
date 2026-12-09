@@ -24,6 +24,30 @@
           "value": "这条猜想询问能否用两个集体可观测量的期望值，为判定跨链中点的纠缠给出一条通用的线性阈值。"
         }
       },
+      "review": {
+        "boundary_cases": "The first case N = 4 gives D2 with intercept 24 and slope 10. The zero total-spin-square expectation gives intercept 6N at any permitted length.",
+        "correspondence": {
+          "conclusion": "The gradient-square expectation is at most the adjacent-singlet reference 6N plus the classical-endpoint slope times the total-spin-square expectation.",
+          "correspondence": "The Lean bytes in the publication and frozen target match. Both decoded languages give the same operators, state class and coefficient using N = 2m.",
+          "definitions": "The product of the two half-chain bases represents the middle cut. Pauli axis sums and real traces model the two squared expectations.",
+          "hypotheses": "N = 2m is even and at least four in the fixed reading. The density matrix is positive semidefinite, trace one and separable across the two halves.",
+          "reviewer": "site-review-btwgcDXobtUXzN-sDebsBOtuoRxhth9nx-xdSkySbJo",
+          "scope": "This request reviews the displayed D3 universal inequality. The optimizer assertion immediately preceding D3 has its own locator in the review evidence.",
+          "source_statement": "Wölk and Gühne, arXiv:1507.07226v2, Appendix D, pp. 8–10, give D1 and the four-spin D2 case and conjecture the universal upper bound in D3."
+        },
+        "dependencies": "The frozen target imports Mathlib. The proof wrapper separately imports the fixed TrureTuring theorem and transports the negation of its claim.",
+        "domains": "Natural m ≥ 2 indexes the even chain lengths. The matrices are complex, the convex weights are real and the terminal inequality is over the reals.",
+        "evidence": {
+          "audit_sha256": "bdbb21d93c7c45c335a083abd909cb5d2b5da17979e9ad69e4879d9e4eb808f0",
+          "owner_pull_request": 1,
+          "proposal_sha256": "0730f00e5699fa920e0ee742cbf5a5afc8258ff2c88097a611774ade864d882f"
+        },
+        "nonvacuity": "Each tensor product of two half-chain density matrices is an eligible state, including products of computational-basis projectors at every permitted size.",
+        "preparer": "site-publication-b1f44d58e5aab843427602f4ee62a78d7ba660b7",
+        "reviewer": "site-review-btwgcDXobtUXzN-sDebsBOtuoRxhth9nx-xdSkySbJo",
+        "source_sha256": "2726a24572d8d656abc12738a1984c0c83757b4bd8b55d9bc0e3c0edd2c2e371",
+        "target_digest": "946b584fbc0a6fd7c307c3d284f1bd0c5b0141e4f103d2d8244ee39f0babffa7"
+      },
       "source": {
         "authors": [
           "Sabine Wölk",
@@ -35,7 +59,7 @@
         "revision": "b1f44d58e5aab843427602f4ee62a78d7ba660b7",
         "sha256": "2726a24572d8d656abc12738a1984c0c83757b4bd8b55d9bc0e3c0edd2c2e371"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "946b584fbc0a6fd7c307c3d284f1bd0c5b0141e4f103d2d8244ee39f0babffa7"
     }
   }

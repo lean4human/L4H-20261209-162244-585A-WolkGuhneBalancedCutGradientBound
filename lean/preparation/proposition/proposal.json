@@ -1,0 +1,100 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For $\\ell\\in\\{x,y,z\\}$, let $\\sigma_k^\\ell$ be the Pauli matrix acting on site $k$, numbered from $1$ to $N$. Use the Pauli normalization\n$$\nJ^2=\\sum_{\\ell\\in\\{x,y,z\\}}\\left(\\sum_{k=1}^N \\sigma_k^\\ell\\right)^2,\\qquad\nB^2=\\sum_{\\ell\\in\\{x,y,z\\}}\\left(\\sum_{k=1}^N (2k-N-1)\\sigma_k^\\ell\\right)^2\n$$\nWrite $\\langle A\\rangle_\\rho=\\operatorname{Re}\\operatorname{Tr}(\\rho A)$.",
+      "id": "pauli-observables",
+      "lean_fragment": "noncomputable def WolkGuhne.pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]\n\nnoncomputable def WolkGuhne.pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]\n\n/-- The three Pauli matrices in the order X, Y, Z. -/\nnoncomputable def WolkGuhne.pauli (l : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ :=\n  ![WolkGuhne.pauliX, Complex.I • (WolkGuhne.pauliX * WolkGuhne.pauliZ), WolkGuhne.pauliZ] l\n\n/-- A site operator is a tensor product with one non-identity factor. -/\nnoncomputable def WolkGuhne.localOp {m : ℕ} (j : Fin m)\n    (A : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (WolkGuhne.Bits m) (WolkGuhne.Bits m) ℂ :=\n  Matrix.of fun x y =>\n    ∏ i, (Function.update (fun _ : Fin m => (1 : Matrix (Fin 2) (Fin 2) ℂ)) j A) i\n      (x i) (y i)\n\n/-- Sites with zero-based indices below m act on the first tensor factor. -/\nnoncomputable def WolkGuhne.siteOp (m : ℕ) (k : Fin (2 * m))\n    (A : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (WolkGuhne.Sys m) (WolkGuhne.Sys m) ℂ :=\n  if h : k.val < m then WolkGuhne.localOp ⟨k.val, h⟩ A ⊗ₖ 1\n  else 1 ⊗ₖ WolkGuhne.localOp ⟨k.val - m, by omega⟩ A\n\n/-- Squared total spin J² in Pauli normalization. -/\nnoncomputable def WolkGuhne.totalSpinSq (m : ℕ) : Matrix (WolkGuhne.Sys m) (WolkGuhne.Sys m) ℂ :=\n  ∑ l : Fin 3, (∑ k : Fin (2 * m), WolkGuhne.siteOp m k (WolkGuhne.pauli l)) ^ 2\n\n/-- The gradient weight 2k - N - 1 with the paper's one-based site numbering. -/\nnoncomputable def WolkGuhne.gradientWeight (m : ℕ) (k : Fin (2 * m)) : ℂ :=\n  (((2 * (k.val + 1) : ℝ) - 2 * m - 1 : ℝ) : ℂ)\n\n/-- Squared gradient spin B² from Appendix D. -/\nnoncomputable def WolkGuhne.gradientSq (m : ℕ) : Matrix (WolkGuhne.Sys m) (WolkGuhne.Sys m) ℂ :=\n  ∑ l : Fin 3, (∑ k : Fin (2 * m),\n    WolkGuhne.gradientWeight m k • WolkGuhne.siteOp m k (WolkGuhne.pauli l)) ^ 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $N=2m$ with integer $m\\ge 2$. The Hilbert space of the $N$ spin-$1/2$ sites is $(\\mathbb{C}^2)^{\\otimes N}$. The state $\\rho$ is a positive semidefinite matrix with trace $1$.",
+      "id": "even-chain-density-domain",
+      "lean_fragment": "∀ m : ℕ, 2 ≤ m → ∀ ρ : Matrix (WolkGuhne.Sys m) (WolkGuhne.Sys m) ℂ,\n    ρ.PosSemidef → ρ.trace = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "It is separable across the fixed cut $\\{1,\\ldots,m\\}\\mid\\{m+1,\\ldots,2m\\}$, meaning that $\\rho=\\sum_t p_t\\,\\sigma_t\\otimes\\tau_t$ is a finite mixture of product density matrices with $p_t\\ge 0$ and $\\sum_t p_t=1$. Each factor may have entanglement within its own half.",
+      "id": "fixed-middle-cut-separability",
+      "lean_fragment": "def WolkGuhne.IsSeparable {X Y : Type*} [Fintype X] [Fintype Y]\n    (ρ : Matrix (X × Y) (X × Y) ℂ) : Prop :=\n  ∃ (n : ℕ) (p : Fin n → ℝ) (σ : Fin n → Matrix X X ℂ) (τ : Fin n → Matrix Y Y ℂ),\n    (∀ t, 0 ≤ p t) ∧\n      (∑ t, p t = 1) ∧\n      (∀ t, ((σ t).PosSemidef ∧ (σ t).trace = 1) ∧ ((τ t).PosSemidef ∧ (τ t).trace = 1)) ∧\n      ρ = ∑ t, (p t : ℂ) • (σ t ⊗ₖ τ t)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does every such state on every even chain of length $N\\ge 4$ satisfy\n$$\n\\langle B^2\\rangle_\\rho \\le 6N+\n\\frac{\\frac{N^4}{4}+\\frac{2(N-1)N(N+1)}{3}-6N}{2N}\\,\\langle J^2\\rangle_\\rho\n$$",
+      "id": "d3-universal-upper-bound",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 2 ≤ m → ∀ ρ : Matrix (WolkGuhne.Sys m) (WolkGuhne.Sys m) ℂ,\n    ρ.PosSemidef → ρ.trace = 1 → WolkGuhne.IsSeparable ρ →\n      (ρ * WolkGuhne.gradientSq m).trace.re ≤\n        6 * (2 * (m : ℝ)) +\n          (((2 * (m : ℝ)) ^ 4 / 4 +\n            2 * (2 * (m : ℝ) - 1) * (2 * (m : ℝ)) * (2 * (m : ℝ) + 1) / 3 -\n            6 * (2 * (m : ℝ))) / (2 * (2 * (m : ℝ)))) *\n              (ρ * WolkGuhne.totalSpinSq m).trace.re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In (D3) the displayed numerator uses $\\langle B\\rangle_{\\mathrm{cl}}$. Here the classical endpoint is $\\langle B^2\\rangle_{\\mathrm{cl}}$, as given in the preceding paragraph, and the singlet endpoint is $\\langle B^2\\rangle_-=6N$.",
+      "id": "d3-endpoint-coefficient",
+      "lean_fragment": "6 * (2 * (m : ℝ)) +\n          (((2 * (m : ℝ)) ^ 4 / 4 +\n            2 * (2 * (m : ℝ) - 1) * (2 * (m : ℝ)) * (2 * (m : ℝ) + 1) / 3 -\n            6 * (2 * (m : ℝ))) / (2 * (2 * (m : ℝ)))) *\n              (ρ * WolkGuhne.totalSpinSq m).trace.re",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-b1f44d58e5aab843427602f4ee62a78d7ba660b7",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition fixes the state class and the two squared observables in Lean. The cited TrureTuring result gives an eight-spin counterexample to the universal inequality.",
+      "credit": "Sabine Wölk and Otfried Gühne give the tight four-qubit bound in D2 and propose D3. WidthGradientBalancedCutRefutation.result records the later TrureTuring disproof.",
+      "motivation": "The paper asks whether collective spin and spin in a centered magnetic gradient give a linear threshold for detecting entanglement across the middle of an even chain.",
+      "statement": "For $\\ell\\in\\{x,y,z\\}$, let $\\sigma_k^\\ell$ be the Pauli matrix acting on site $k$, numbered from $1$ to $N$. Use the Pauli normalization\n$$\nJ^2=\\sum_{\\ell\\in\\{x,y,z\\}}\\left(\\sum_{k=1}^N \\sigma_k^\\ell\\right)^2,\\qquad\nB^2=\\sum_{\\ell\\in\\{x,y,z\\}}\\left(\\sum_{k=1}^N (2k-N-1)\\sigma_k^\\ell\\right)^2\n$$\nWrite $\\langle A\\rangle_\\rho=\\operatorname{Re}\\operatorname{Tr}(\\rho A)$.\n\nDoes every such state on every even chain of length $N\\ge 4$ satisfy\n$$\n\\langle B^2\\rangle_\\rho \\le 6N+\n\\frac{\\frac{N^4}{4}+\\frac{2(N-1)N(N+1)}{3}-6N}{2N}\\,\\langle J^2\\rangle_\\rho\n$$\n\nIn (D3) the displayed numerator uses $\\langle B\\rangle_{\\mathrm{cl}}$. Here the classical endpoint is $\\langle B^2\\rangle_{\\mathrm{cl}}$, as given in the preceding paragraph, and the singlet endpoint is $\\langle B^2\\rangle_-=6N$.",
+      "title": "Wölk–Gühne balanced-cut gradient bound conjecture (D3)"
+    },
+    "zh": {
+      "contribution": "冻结命题用 Lean 指定固定中间切分的密度矩阵和两个集体可观测量。固定提交的 TrureTuring 声明给出八自旋反例。",
+      "credit": "Sabine Wölk 与 Otfried Gühne 在式 (D2) 给出四自旋锐界，并在式 (D3) 提出一般猜想。TrureTuring 的 WidthGradientBalancedCutRefutation.result 给出后续否证。",
+      "motivation": "论文询问能否用总自旋平方和中心磁场梯度下的集体自旋平方，为判定偶数自旋链跨中点纠缠提供线性阈值。",
+      "statement": "记 $\\sigma_k^\\ell$ 为作用在第 $k$ 个位置上的泡利矩阵，其中 $\\ell\\in\\{x,y,z\\}$，位置从 $1$ 编到 $N$。采用泡利矩阵的归一化约定\n$$\nJ^2=\\sum_{\\ell\\in\\{x,y,z\\}}\\left(\\sum_{k=1}^N \\sigma_k^\\ell\\right)^2,\\qquad\nB^2=\\sum_{\\ell\\in\\{x,y,z\\}}\\left(\\sum_{k=1}^N (2k-N-1)\\sigma_k^\\ell\\right)^2\n$$\n记 $\\langle A\\rangle_\\rho=\\operatorname{Re}\\operatorname{Tr}(\\rho A)$。\n\n对每条长度为偶数且 $N\\ge 4$ 的链，是否每个满足上述条件的态都满足\n$$\n\\langle B^2\\rangle_\\rho \\le 6N+\n\\frac{\\frac{N^4}{4}+\\frac{2(N-1)N(N+1)}{3}-6N}{2N}\\,\\langle J^2\\rangle_\\rho\n$$\n\n式 (D3) 的分子原写作 $\\langle B\\rangle_{\\mathrm{cl}}$。这里采用前文给出的经典端点 $\\langle B^2\\rangle_{\\mathrm{cl}}$，单态端点取 $\\langle B^2\\rangle_-=6N$。",
+      "title": "Wölk–Gühne 自旋链平衡切分的梯度上界猜想（式 (D3)）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-162244-585A-WolkGuhneBalancedCutGradientBound",
+  "review_scope": {
+    "boundary_cases": "The first case N = 4 gives D2 with intercept 24 and slope 10. The zero total-spin-square expectation gives intercept 6N at any permitted length.",
+    "correspondence": {
+      "conclusion": "The gradient-square expectation is at most the adjacent-singlet reference 6N plus the classical-endpoint slope times the total-spin-square expectation.",
+      "correspondence": "The Lean bytes in the publication and frozen target match. Both decoded languages give the same operators, state class and coefficient using N = 2m.",
+      "definitions": "The product of the two half-chain bases represents the middle cut. Pauli axis sums and real traces model the two squared expectations.",
+      "hypotheses": "N = 2m is even and at least four in the fixed reading. The density matrix is positive semidefinite, trace one and separable across the two halves.",
+      "reviewer": "site-review-btwgcDXobtUXzN-sDebsBOtuoRxhth9nx-xdSkySbJo",
+      "scope": "This request reviews the displayed D3 universal inequality. The optimizer assertion immediately preceding D3 has its own locator in the review evidence.",
+      "source_statement": "Wölk and Gühne, arXiv:1507.07226v2, Appendix D, pp. 8–10, give D1 and the four-spin D2 case and conjecture the universal upper bound in D3."
+    },
+    "dependencies": "The frozen target imports Mathlib. The proof wrapper separately imports the fixed TrureTuring theorem and transports the negation of its claim.",
+    "domains": "Natural m ≥ 2 indexes the even chain lengths. The matrices are complex, the convex weights are real and the terminal inequality is over the reals.",
+    "nonvacuity": "Each tensor product of two half-chain density matrices is an eligible state, including products of computational-basis projectors at every permitted size.",
+    "preparer": "site-publication-b1f44d58e5aab843427602f4ee62a78d7ba660b7",
+    "reviewer": "site-review-btwgcDXobtUXzN-sDebsBOtuoRxhth9nx-xdSkySbJo",
+    "source_sha256": "2726a24572d8d656abc12738a1984c0c83757b4bd8b55d9bc0e3c0edd2c2e371",
+    "target_digest": "946b584fbc0a6fd7c307c3d284f1bd0c5b0141e4f103d2d8244ee39f0babffa7"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Sabine Wölk",
+      "Otfried Gühne"
+    ],
+    "locator": "Appendix D, PDF p. 9, Eq. (D3) and the preceding two paragraphs. The gradient weights and the four-spin inequality are on PDF p. 8, Eqs. (D1)–(D2).",
+    "path": "README.md",
+    "prior_credit": "Wölk and Gühne give the tight four-spin bound in (D2) and describe its semidefinite-programming proof. TrureTuring refutes the general inequality in the cited fixed declaration. Its eight-spin product state across the cut gives a gradient-square expectation of 240 at zero total-spin-square expectation, where the bound is 48.",
+    "revision": "b1f44d58e5aab843427602f4ee62a78d7ba660b7",
+    "sha256": "2726a24572d8d656abc12738a1984c0c83757b4bd8b55d9bc0e3c0edd2c2e371"
+  },
+  "source_digest": "2726a24572d8d656abc12738a1984c0c83757b4bd8b55d9bc0e3c0edd2c2e371",
+  "sources": {
+    "README.md": {
+      "sha256": "2726a24572d8d656abc12738a1984c0c83757b4bd8b55d9bc0e3c0edd2c2e371"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped BigOperators Kronecker ComplexOrder\n\nabbrev WolkGuhne.Bits (m : ℕ) := Fin m → Fin 2\n\n/-- Computational basis of the two halves of the chain. -/\nabbrev WolkGuhne.Sys (m : ℕ) := WolkGuhne.Bits m × WolkGuhne.Bits m\n\nnoncomputable def WolkGuhne.pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]\n\nnoncomputable def WolkGuhne.pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]\n\n/-- The three Pauli matrices in the order X, Y, Z. -/\nnoncomputable def WolkGuhne.pauli (l : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ :=\n  ![WolkGuhne.pauliX, Complex.I • (WolkGuhne.pauliX * WolkGuhne.pauliZ), WolkGuhne.pauliZ] l\n\n/-- A site operator is a tensor product with one non-identity factor. -/\nnoncomputable def WolkGuhne.localOp {m : ℕ} (j : Fin m)\n    (A : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (WolkGuhne.Bits m) (WolkGuhne.Bits m) ℂ :=\n  Matrix.of fun x y =>\n    ∏ i, (Function.update (fun _ : Fin m => (1 : Matrix (Fin 2) (Fin 2) ℂ)) j A) i\n      (x i) (y i)\n\n/-- Sites with zero-based indices below m act on the first tensor factor. -/\nnoncomputable def WolkGuhne.siteOp (m : ℕ) (k : Fin (2 * m))\n    (A : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (WolkGuhne.Sys m) (WolkGuhne.Sys m) ℂ :=\n  if h : k.val < m then WolkGuhne.localOp ⟨k.val, h⟩ A ⊗ₖ 1\n  else 1 ⊗ₖ WolkGuhne.localOp ⟨k.val - m, by omega⟩ A\n\n/-- Squared total spin J² in Pauli normalization. -/\nnoncomputable def WolkGuhne.totalSpinSq (m : ℕ) : Matrix (WolkGuhne.Sys m) (WolkGuhne.Sys m) ℂ :=\n  ∑ l : Fin 3, (∑ k : Fin (2 * m), WolkGuhne.siteOp m k (WolkGuhne.pauli l)) ^ 2\n\n/-- The gradient weight 2k - N - 1 with the paper's one-based site numbering. -/\nnoncomputable def WolkGuhne.gradientWeight (m : ℕ) (k : Fin (2 * m)) : ℂ :=\n  (((2 * (k.val + 1) : ℝ) - 2 * m - 1 : ℝ) : ℂ)\n\n/-- Squared gradient spin B² from Appendix D. -/\nnoncomputable def WolkGuhne.gradientSq (m : ℕ) : Matrix (WolkGuhne.Sys m) (WolkGuhne.Sys m) ℂ :=\n  ∑ l : Fin 3, (∑ k : Fin (2 * m),\n    WolkGuhne.gradientWeight m k • WolkGuhne.siteOp m k (WolkGuhne.pauli l)) ^ 2\n\n/-- A state is separable across the cut if it is a finite convex mixture of product states. -/\ndef WolkGuhne.IsSeparable {X Y : Type*} [Fintype X] [Fintype Y]\n    (ρ : Matrix (X × Y) (X × Y) ℂ) : Prop :=\n  ∃ (n : ℕ) (p : Fin n → ℝ) (σ : Fin n → Matrix X X ℂ) (τ : Fin n → Matrix Y Y ℂ),\n    (∀ t, 0 ≤ p t) ∧\n      (∑ t, p t = 1) ∧\n      (∀ t, ((σ t).PosSemidef ∧ (σ t).trace = 1) ∧ ((τ t).PosSemidef ∧ (τ t).trace = 1)) ∧\n      ρ = ∑ t, (p t : ℂ) • (σ t ⊗ₖ τ t)\n\n/-- Appendix D, (D3), with the classical endpoint given in the preceding paragraph. -/\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 2 ≤ m → ∀ ρ : Matrix (WolkGuhne.Sys m) (WolkGuhne.Sys m) ℂ,\n    ρ.PosSemidef → ρ.trace = 1 → WolkGuhne.IsSeparable ρ →\n      (ρ * WolkGuhne.gradientSq m).trace.re ≤\n        6 * (2 * (m : ℝ)) +\n          (((2 * (m : ℝ)) ^ 4 / 4 +\n            2 * (2 * (m : ℝ) - 1) * (2 * (m : ℝ)) * (2 * (m : ℝ) + 1) / 3 -\n            6 * (2 * (m : ℝ))) / (2 * (2 * (m : ℝ)))) *\n              (ρ * WolkGuhne.totalSpinSq m).trace.re\n",
+    "state": "preparing",
+    "target_digest": "946b584fbc0a6fd7c307c3d284f1bd0c5b0141e4f103d2d8244ee39f0babffa7"
+  },
+  "target_id": "proposition"
+}
